@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4f1ea;color:#2b2a27;
  font-family:-apple-system,"Geeza Pro","SF Arabic","Arial Rounded MT Bold",Tahoma,Arial,sans-serif}
 #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
 .top{flex:none;display:flex;align-items:center;justify-content:space-between;height:54px;gap:8px}
-.cnt{font-size:17px;font-weight:700;color:#7b7261;background:#fff;border-radius:20px;padding:7px 14px;box-shadow:0 2px 0 #e2dccd}
+.cnt{font-size:17px;direction:ltr;font-weight:700;color:#7b7261;background:#fff;border-radius:20px;padding:7px 14px;box-shadow:0 2px 0 #e2dccd}
 .mute{background:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:20px;box-shadow:0 2px 0 #e2dccd}
 .mute:active{transform:translateY(2px);box-shadow:none}
 .screen{flex:1;display:none;flex-direction:column;min-height:0}
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4f1ea;color:#2b2a27;
 .btn:active{transform:translateY(4px);box-shadow:none}
 .btn.ghost{background:#fff;color:#1f3b73;box-shadow:0 4px 0 #e2dccd}
 .qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 2px 12px}
-.dots{display:flex;gap:7px;justify-content:center}
+.dots{display:flex;gap:7px;justify-content:center;direction:ltr}
 .dots i{width:10px;height:10px;border-radius:50%;background:#ded7c7;transition:background .3s,transform .3s}
 .dots i.on{background:#2f6fed;transform:scale(1.25)}
 .dots i.ok{background:#2fb44f}
@@ -175,7 +175,7 @@ function openLesson(i,m){mode=m;idx=i;const d=DATA[i];
  $('lbody').scrollTop=0;show('s-lesson');
  say(['ar_'+d.n,d.n+'_name'],350)}
 function startQuiz(){qi=0;locked=false;const d=DATA[idx];
- $('qhead').innerHTML='<img src="'+d.icon+'" alt=""><div class="t"><div class="en">'+d.en+'</div><div class="ar">كويز · 3 أسئلة</div></div>';
+ $('qhead').innerHTML='<img src="'+d.icon+'" alt=""><div class="t"><div class="en">'+d.en+'</div><div class="ar">كويز من 3 أسئلة</div></div>';
  show('s-quiz');askQ()}
 function askQ(){const d=DATA[idx],q=d.q[qi];locked=false;
  $('fb').textContent='';$('fb').className='fb';
@@ -185,9 +185,9 @@ function askQ(){const d=DATA[idx],q=d.q[qi];locked=false;
  q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>pick(b,i===q.a,q.w);o.appendChild(b)})}
 function pick(btn,ok,why){if(locked)return;
  if(ok){locked=true;btn.classList.add('good');$('opts').classList.add('done');
-  $('fb').className='fb';$('fb').textContent='صح! '+why;say(['ui_praise']);confetti(6);
+  $('fb').className='fb';$('fb').textContent='صح! '+why+'\u200F';say(['ui_praise']);confetti(6);
   setTimeout(()=>{qi++;if(qi<DATA[idx].q.length)askQ();else finishTense()},1500)}
- else{btn.classList.add('bad');btn.disabled=true;$('fb').className='fb soft';$('fb').textContent='مش صح، جرب تاني';say(['ui_retry'])}}
+ else{btn.classList.add('bad');btn.disabled=true;$('fb').className='fb soft';$('fb').textContent='مش صح، جرب تاني\u200F';say(['ui_retry'])}}
 function finishTense(){const d=DATA[idx];done[d.n]=1;save();updateCount();
  if(mode==='all'){if(queue.length)nextAll();else cert()}
  else goHome()}
