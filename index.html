@@ -117,18 +117,51 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .ver{flex:none;text-align:center;font-size:10.5px;color:#5a6678;padding:2px 0 6px}
 .conf{position:fixed;top:-20px;width:8px;height:11px;border-radius:3px;pointer-events:none;animation:fall 2.1s ease-in forwards;z-index:9}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+
+.top .brand{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.4px;color:#ffb08a;direction:ltr;text-align:center;flex:1}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6px}
+.orb{position:relative;width:100%;height:290px;display:flex;align-items:center;justify-content:center}
+.orb canvas{width:290px;height:290px;position:relative;z-index:1}
+.orb:before{content:'';position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,43,.30),rgba(255,106,43,.06) 55%,transparent 72%);filter:blur(14px)}
+.wtitle{font-size:31px;font-weight:800;line-height:1.4;margin:4px 0 0;color:#fff;letter-spacing:.2px}
+.wtitle em{font-style:normal;color:var(--ac)}
+.wsub{margin:12px 0 0;font-size:14px;color:var(--mu);line-height:1.85;max-width:310px}
+.pill{margin-top:26px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff7d42,#ff5f1f);color:#fff;font:inherit;font-weight:800;font-size:17px;padding:16px 46px;box-shadow:0 12px 34px rgba(255,106,43,.38)}
+.pill:active{transform:scale(.985)}
+.wlink{margin-top:14px;background:none;border:0;color:var(--mu);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.greet{flex:none;padding:2px 2px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.greet .hi{font-size:19px;font-weight:800;color:#fff}
+.greet .sub{font-size:12.5px;color:var(--mu);margin-top:3px}
+.stats{display:flex;gap:9px;padding:0 2px 12px}
+.stat{flex:1;background:#141414;border:1px solid var(--bd);border-radius:20px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-family:'Inter',sans-serif;font-size:21px;color:#fff;line-height:1.25}
+.stat b.o{color:var(--ac)}
+.stat span{font-size:11px;color:var(--mu);line-height:1.4;display:block;margin-top:2px}
 </style></head><body>
 <div id="app">
  <div class="top">
   <div class="cnt" id="cnt">⭐ 0 / 12</div>
+  <div class="brand">English with Farid</div>
   <button class="mute" id="mute">🔊</button>
  </div>
 
- <div class="screen show" id="s-home">
+
+ <div class="screen show" id="s-welcome">
+  <div class="welcome">
+   <div class="orb"><canvas id="orbC"></canvas></div>
+   <h1 class="wtitle">اتعلم الأزمنة<br><em>الإنجليزي</em> صح</h1>
+   <p class="wsub">١٢ زمن · شرح بالعربي وأمثلة إنجليزي · كويز بعد كل زمن · كل حاجة تتقرا بصوتها</p>
+   <button class="pill" id="goBtn">يلا نبدأ</button>
+   <button class="wlink" id="skipBtn">ادخل على الأزمنة على طول</button>
+  </div>
+ </div>
+ <div class="screen" id="s-home">
   <div class="home-head">
    <h1>الأزمنة الإنجليزية</h1>
    <p>١٢ زمن · شرح بالعربي وأمثلة إنجليزي · كويز بعد كل زمن</p>
   </div>
+  <div class="greet"><div><div class="hi">أهلاً 👋</div><div class="sub">كمّل من حيث ما وقفت</div></div></div>
+  <div class="stats" id="stats"></div>
   <div class="grid" id="grid"></div>
   <div class="cta"><button class="btn ghost" id="cardsBtn">🃏 فلاش كارد</button><button class="btn" id="startBtn">ابدأ من الأول ▶</button></div>
  </div>
@@ -364,7 +397,38 @@ function cert(){stopAudio();show('s-cert');confetti(28);
  $('certLine').textContent=DATA.filter(x=>done[x.n]).length+' / 12';
  playList(['audio/ui_done.mp3'],0)}
 function nextAll(){if(!queue.length){cert();return}idx=queue.shift();openLesson(idx,'all')}
-function goHome(){stopAudio();buildGrid();updateCount();show('s-home')}
+function goHome(){stopAudio();function buildStats(){const n=Object.keys(done).length;
+ $('stats').innerHTML='<div class="stat"><b class="o">'+n+'</b><span>زمن خلصته</span></div>'+
+  '<div class="stat"><b>12</b><span>زمن في الكورس</span></div>'+
+  '<div class="stat"><b>36</b><span>سؤال كويز</span></div>'}
+function drawOrb(){
+ const c=$('orbC');if(!c)return;const ctx=c.getContext('2d');
+ const S=290,dpr=Math.min(2,window.devicePixelRatio||1);
+ c.width=S*dpr;c.height=S*dpr;ctx.scale(dpr,dpr);
+ const N=200,pts=[];
+ for(let i=0;i<N;i++){const y=1-(i/(N-1))*2;const r=Math.sqrt(Math.max(0,1-y*y));const th=i*2.399963;
+  pts.push([Math.cos(th)*r,y,Math.sin(th)*r]);}
+ let a=0;const R=100;
+ const frame=()=>{
+  a+=0.0035;ctx.clearRect(0,0,S,S);const cx=S/2,cy=S/2;
+  const draw=pts.map(p=>{
+   const x=p[0]*Math.cos(a)-p[2]*Math.sin(a);
+   const z=p[0]*Math.sin(a)+p[2]*Math.cos(a);
+   return [cx+x*R,cy+p[1]*R,z];
+  }).sort((m,n)=>m[2]-n[2]);
+  draw.forEach(([px,py,z])=>{
+   const al=0.22+0.78*((z+1)/2);
+   ctx.beginPath();ctx.arc(px,py,1.4+1.1*((z+1)/2),0,6.2832);
+   ctx.fillStyle='rgba(255,'+Math.round(120+70*al)+',43,'+al.toFixed(2)+')';ctx.fill();
+  });
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(frame);
+ };
+ frame();
+}
+$('goBtn').onclick=()=>{show('s-home');buildStats();updateCount()};
+$('skipBtn').onclick=()=>{show('s-home');buildStats();updateCount()};
+drawOrb();
+buildGrid();buildStats();updateCount();show('s-home')}
 $('backL').onclick=goHome;$('backQ').onclick=()=>openLesson(idx,mode);
 $('quizBtn').onclick=startQuiz;
 $('startBtn').onclick=()=>{queue=DATA.map((_,i)=>i);mode='all';nextAll()};
