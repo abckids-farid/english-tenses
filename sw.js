@@ -1,5 +1,5 @@
 const PREFIX='tenses-';
-const CACHE=PREFIX+'v12';
+const CACHE=PREFIX+'v13';
 const CORE=["./","index.html","data.js","vo.js","manifest.json","icon-180.png","icon-192.png","icon-512.png",
  "fonts/cairo-arabic.woff2","fonts/cairo-latin.woff2","fonts/inter-latin.woff2","fonts/midate.ttf",
  "audio/sfx/sfx_correct.mp3","audio/sfx/sfx_wrong.mp3","audio/sfx/tryagain_soft.mp3",
@@ -10,9 +10,8 @@ const INDEX=SCOPE+'index.html';
 /* مفتاح ثابت لكل مسار: بيشيل الـquery عشان الكاش ميتكررش */
 const keyOf=u=>{const x=new URL(u,location.href);return x.origin+x.pathname};
 self.addEventListener('install',e=>{
- e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).catch(()=>{})
-  .then(()=>Promise.all(ICONS.map(u=>c.add(u).catch(()=>{}))))
-  .then(()=>self.skipWaiting())));
+ e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.concat(ICONS).map(u=>c.add(u).catch(()=>{}))))
+  .then(()=>self.skipWaiting()));
 });
 /* بيمسح كاشات التطبيق ده بس، مش كاشات أي تطبيق تاني على نفس الدومين */
 self.addEventListener('activate',e=>{
@@ -31,7 +30,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(req).then(r=>{
    if(r&&r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(k,c)).catch(()=>{});}
    return r;
-  }).catch(()=>caches.match(k).then(m=>m||caches.match(INDEX))));
+  }).catch(()=>caches.match(k).then(m=>m||caches.match(INDEX)).then(m=>m||caches.match(SCOPE))));
   return;
  }
  e.respondWith(caches.match(k).then(m=>{
