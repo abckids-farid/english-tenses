@@ -221,21 +221,6 @@ function playFirst(list){
  step();
 }
 const lineSrc=id=>'audio/lines/'+id+'.mp3';
-function sayBlock(k,btn){
- stopAudio();
- const ids=(typeof VO!=='undefined'&&VO[k])||[k];
- if(btn)btn.classList.add('playing');
- const list=ids.map(lineSrc);
- const my=++tok;let i=0;
- const step=()=>{
-  if(my!==tok||i>=list.length){if(btn)btn.classList.remove('playing');return}
-  const a=new Audio(list[i++]);cur=a;
-  a.onended=()=>{if(my===tok)step()};
-  a.onerror=()=>{if(my===tok)step()};
-  a.play().catch(()=>{if(my===tok)step()});
- };
- step();
-}
 function sayWord(w){
  const slug=w.replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
  playFirst(['audio/words/'+encodeURIComponent(w)+'.mp3','audio/words/'+slug+'.mp3']);
@@ -264,15 +249,26 @@ function buildGrid(){
  });
 }
 /* ---------- lesson ---------- */
-function parts(t){const k=t.indexOf(':');if(k<0)return [t,null];return [t.slice(0,k+1).trim(),t.slice(k+1).trim()]}
+function sentences(t){const out=[];let cur='';for(let i=0;i<t.length;i++){cur+=t[i];
+ if('.!؟'.includes(t[i])){const n=t[i+1];if(n===undefined||/\s/.test(n)){out.push(cur.trim());cur=''}}}
+ if(cur.trim())out.push(cur.trim());return out.filter(Boolean)}
+const isLatinOnly=s=>!/[\u0600-\u06FF]/.test(s)&&/[A-Za-z]/.test(s);
+function groups(t){const g=[];sentences(t).forEach(sn=>{const l=isLatinOnly(sn)?'en':'ar';
+ const last=g[g.length-1];if(last&&last.l===l)last.t+=' '+sn;else g.push({l:l,t:sn})});return g}
 function blk(key,inner){return '<div class="blk"><button class="pp" data-k="'+key+'">🔊</button>'+inner+'</div>'}
-function pBlock(key,text,cls){return blk(key,'<p'+(cls?' class="'+cls+'"':'')+'>'+tw(text)+'</p>')}
-function listBlock(key,item){
- const [a,b]=parts(item);
- if(b&&typeof VO!=='undefined'&&VO[key]&&VO[key].length===2)
-  return blk(key,'<div class="ar-lead">'+esc(a)+'</div><div class="en-ex">'+tw(b)+'</div>');
- return blk(key,'<div class="ar-lead">'+tw(item)+'</div>');
+function segHTML(t,cls){
+ return groups(t).map(g=>g.l==='en'
+   ? '<div class="en-ex" dir="ltr">'+tw(g.t)+'</div>'
+   : '<p'+(cls?' class="'+cls+'"':'')+'>'+tw(g.t)+'</p>').join('');
 }
+function pBlock(key,text,cls){
+ const segs=(typeof VO!=='undefined'&&VO[key])?VO[key]:null;
+ let inner='';
+ if(segs&&segs.length>1){segs.forEach(s=>{inner+= s.l==='en'?'<div class="en-ex" dir="ltr">'+tw(s.t)+'</div>':'<p'+(cls?' class="'+cls+'"':'')+'>'+tw(s.t)+'</p>'})}
+ else inner=segHTML(text,cls);
+ return blk(key,inner);
+}
+function listBlock(key,item){return pBlock(key,item)}
 function openLesson(i,m){
  mode=m;idx=i;const d=DATA[i];
  $('lhead').innerHTML='<img src="'+d.icon+'" alt=""><div class="t"><div class="en">'+tw(d.en)+'</div><div class="ar">'+esc(d.ar)+'</div></div>';
@@ -291,7 +287,8 @@ function openLesson(i,m){
  h+='<div class="sec"><h3>خد بالك</h3>'+pBlock(c+'_tip_1',d.tip)+'</div>';
  $('lbody').innerHTML=h;
  $('lbody').querySelectorAll('.pp').forEach(b=>{
-   const k=b.dataset.k;const ids=(typeof VO!=='undefined'&&VO[k])||[k];
+   const k=b.dataset.k;
+   const ids=((typeof VO!=='undefined'&&VO[k])||[{i:k}]).map(x=>x.i);
    b.onclick=ev=>{ev.stopPropagation();stopAudio();b.classList.add('playing');playSeq(ids,b)};
  });
  $('lbody').scrollTop=0;show('s-lesson');
