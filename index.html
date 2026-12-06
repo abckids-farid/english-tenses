@@ -11,7 +11,7 @@
 @font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF}
 @font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/cairo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2074,U+20AC,U+2122}
-@font-face{font-family:'Signature';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/playfair-italic.woff2) format('woff2')}
+@font-face{font-family:'Signature';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/midate.ttf) format('truetype')}
 :root{
  --bg:#0a0a0a;--bg2:#101010;--sf:#141414;--sf2:#1c1c1c;--bd:#242424;
  --tx:#f6f6f6;--mu:#9b9b9b;--ac:#ff6a2b;--ac2:#ff8a55;--gd:#3ddc84;--rd:#ff6b6b;--am:#ff9a5c;
@@ -136,7 +136,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .top .brand span{font-family:'Signature',Georgia,serif;font-style:italic;font-size:14px;letter-spacing:.3px;color:#ffb08a;opacity:.95;display:inline-block;line-height:1.1}
 .top .brand i{display:block;width:26px;height:1px;margin:3px auto 0;background:linear-gradient(90deg,transparent,rgba(255,176,138,.8),transparent)}
 .wsig{direction:ltr;margin-bottom:2px}
-.wsig span{font-family:'Signature',Georgia,serif;font-style:italic;font-size:19px;color:#ffb08a;letter-spacing:.4px}
+.wsig span{font-family:'Signature',Georgia,serif;font-style:normal;font-size:24px;color:#ffb08a;letter-spacing:0;line-height:1.25}
 .wsig i{display:block;width:40px;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,rgba(255,176,138,.85),transparent)}
 #app[data-s="s-welcome"] .top .brand{visibility:hidden}
 .welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6px}
@@ -161,7 +161,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div id="app">
  <div class="top">
   <div class="cnt" id="cnt">⭐ 0 / 12</div>
-  <div class="brand"><span>English with Farid</span><i></i></div>
   <button class="mute" id="mute">🔊</button>
  </div>
 
@@ -237,7 +236,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   </div>
  </div>
 
- <div class="ver">v4 · الأزمنة الإنجليزية · 3D icons · recorded voice</div>
+ <div class="ver">v5 · الأزمنة الإنجليزية · 3D icons · recorded voice<br>Signature font: Midate by Khurasan</div>
 </div>
 <script src="data.js?v=3"></script>
 <script src="vo.js?v=3"></script>
