@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4f1ea;color:#2b2a27;
    <p>12 زمن · شرح بالعربي وأمثلة إنجليزي · كويز بعد كل زمن</p>
   </div>
   <div class="grid" id="grid"></div>
-  <div class="cta"><button class="btn ghost" id="startBtn">ابدأ من الأول ▶</button></div>
+  <div class="cta" style="display:flex;gap:8px"><button class="btn ghost" id="cardsBtn">🃏 فلاش كارد</button><button class="btn ghost" id="startBtn">ابدأ من الأول ▶</button></div>
  </div>
 
  <div class="screen" id="s-lesson">
@@ -123,6 +123,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4f1ea;color:#2b2a27;
   </div>
  </div>
 
+ <div class="screen" id="s-card">
+  <div class="lbar">
+   <button class="back" id="backC">↩</button>
+   <div class="lhead"><div class="t"><div class="en" id="cIdx">1 / 12</div><div class="ar">فلاش كارد · دوس على الكارت</div></div></div>
+  </div>
+  <div class="cardwrap">
+   <div class="fcard" id="fcard">
+    <div class="face front" id="cfront"></div>
+    <div class="face back" id="cback"></div>
+   </div>
+  </div>
+  <div class="cta" style="display:flex;gap:8px">
+   <button class="btn ghost" id="cPrev">السابق</button>
+   <button class="btn" id="cOpen">الشرح الكامل</button>
+   <button class="btn ghost" id="cNext">التالي</button>
+  </div>
+ </div>
+
  <div class="screen" id="s-cert">
   <div class="cert">
    <div class="frame">
@@ -134,7 +152,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4f1ea;color:#2b2a27;
    <button class="btn ghost" id="certHome">الرئيسية 🏠</button>
   </div>
  </div>
- <div class="ver">v1 · الأزمنة الإنجليزية · 3D icons · recorded voice</div>
+ <div class="ver">v2 · الأزمنة الإنجليزية · 3D icons · recorded voice</div>
 </div>
 <script src="data.js"></script>
 <script>
@@ -143,6 +161,9 @@ let done={},idx=0,qi=0,locked=false,muted=false,mode='single',queue=[];
 try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const PRAISE=['p1','p2','p4','p5','p6','p7','p8'],RETRYW=['r1','r2','r3','r4'];
+let lastP='',lastR='';
+function pickA(arr,last){let x=arr[Math.floor(Math.random()*arr.length)];let n=0;while(arr.length>1&&x===last&&n<20){x=arr[Math.floor(Math.random()*arr.length)];n++}return x}
 const player=new Audio();player.preload='auto';let seq=0;
 function stopVoice(){seq++;try{player.pause();player.onended=null}catch(e){}}
 function say(files,delay=0){stopVoice();if(muted)return;const my=seq;const list=files.filter(Boolean);let i=0;
@@ -166,10 +187,15 @@ function openLesson(i,m){mode=m;idx=i;const d=DATA[i];
  $('lhead').innerHTML='<img src="'+d.icon+'" alt=""><div class="t"><div class="en">'+d.en+'</div><div class="ar">'+d.ar+'</div></div>';
  const ex=d.ex.map((e,k)=>'<div class="ex"><button class="play" data-a="'+d.n+'_ex'+(k+1)+'">🔊</button><div class="txt"><div class="en">'+e.en+'</div><div class="ar">'+e.ar+'</div></div></div>').join('');
  $('lbody').innerHTML=
-  '<div class="sec"><h3>ليه الزمن ده موجود؟</h3><p>'+d.why+'</p></div>'+
-  '<div class="sec"><h3>الاسم جاي منين؟</h3><p>'+d.nm+'</p></div>'+
+  '<div class="sec"><h3>الفكرة ببساطة</h3><p>'+d.why+'</p><p class="one">'+d.one+'</p></div>'+
+  '<div class="sec"><h3>ليه بتتلخبط فيه؟</h3><p>'+d.conf+'</p></div>'+
+  '<div class="sec"><h3>امتى تستخدمه</h3><ul>'+d.use.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+  '<div class="sec"><h3>امتى ما تستخدمهوش</h3><ul>'+d.notuse.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+  '<div class="sec"><h3>الفرق بينه وبين اللي قرّبه</h3><p>'+d.diff+'</p></div>'+
   '<div class="sec"><h3>الشكل</h3><div class="form">'+d.form+'</div><p style="margin-top:8px">'+d.cmp+'</p></div>'+
   '<div class="sec"><h3>أمثلة</h3>'+ex+'</div>'+
+  '<div class="sec"><h3>كلمات دالة</h3><div class="chips">'+d.sig.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div></div>'+
+  '<div class="sec"><h3>الاسم جاي منين؟</h3><p>'+d.nm+'</p></div>'+
   '<div class="sec"><h3>خد بالك</h3><p>'+d.tip+'</p></div>';
  $('lbody').querySelectorAll('.play').forEach(b=>b.onclick=()=>{b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600);say([b.dataset.a])});
  $('lbody').scrollTop=0;show('s-lesson');
@@ -185,9 +211,9 @@ function askQ(){const d=DATA[idx],q=d.q[qi];locked=false;
  q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>pick(b,i===q.a,q.w);o.appendChild(b)})}
 function pick(btn,ok,why){if(locked)return;
  if(ok){locked=true;btn.classList.add('good');$('opts').classList.add('done');
-  $('fb').className='fb';$('fb').textContent='صح! '+why+'\u200F';say(['ui_praise']);confetti(6);
+  $('fb').className='fb';$('fb').textContent='صح! '+why+'\u200F';lastP=pickA(PRAISE,lastP);say([lastP]);confetti(6);
   setTimeout(()=>{qi++;if(qi<DATA[idx].q.length)askQ();else finishTense()},1500)}
- else{btn.classList.add('bad');btn.disabled=true;$('fb').className='fb soft';$('fb').textContent='مش صح، جرب تاني\u200F';say(['ui_retry'])}}
+ else{btn.classList.add('bad');btn.disabled=true;$('fb').className='fb soft';$('fb').textContent='مش صح، جرب تاني\u200F';lastR=pickA(RETRYW,lastR);say([lastR])}}
 function finishTense(){const d=DATA[idx];done[d.n]=1;save();updateCount();
  if(mode==='all'){if(queue.length)nextAll();else cert()}
  else goHome()}
@@ -200,6 +226,19 @@ $('quizBtn').onclick=startQuiz;
 $('startBtn').onclick=()=>{queue=DATA.map((_,i)=>i);mode='all';nextAll()};
 $('certHome').onclick=goHome;
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted)stopVoice()};
+let ci=0,flipped=false;
+function renderCard(){const d=DATA[ci];flipped=false;$('fcard').classList.remove('flip');
+ $('cIdx').textContent=(ci+1)+' / 12';
+ $('cfront').innerHTML='<img src="'+d.icon+'" alt=""><div class="en">'+d.en+'</div><div class="ar">'+d.ar+'</div><div class="hint">دوس على الكارت تشوف القاعدة والكلمات الدالة</div>';
+ $('cback').innerHTML='<div class="lbl">القاعدة</div><div class="en">'+d.en+'</div><div class="one">'+d.one+'</div><div class="form">'+d.form+'</div><div class="lbl">كلمات دالة</div><div class="chips">'+d.sig.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>';
+ say([d.n+'_name'],200)}
+function openCards(i){ci=i||0;renderCard();show('s-card')}
+$('fcard').onclick=function(){flipped=!flipped;$('fcard').classList.toggle('flip',flipped)};
+$('cPrev').onclick=function(){ci=(ci+11)%12;renderCard()};
+$('cNext').onclick=function(){ci=(ci+1)%12;renderCard()};
+$('cOpen').onclick=function(){openLesson(ci,'single')};
+$('backC').onclick=goHome;
+$('cardsBtn').onclick=function(){openCards(0)};
 buildGrid();updateCount();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 document.addEventListener('gesturestart',e=>e.preventDefault());

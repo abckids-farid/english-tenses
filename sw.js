@@ -1,4 +1,4 @@
-const CACHE='tenses-v2';
+const CACHE='tenses-v3';
 const CORE=["./", "index.html", "data.js", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 const ICONS=["icons/01.png", "icons/02.png", "icons/03.png", "icons/04.png", "icons/05.png", "icons/06.png", "icons/07.png", "icons/08.png", "icons/09.png", "icons/10.png", "icons/11.png", "icons/12.png"];
 const UI=["audio/ui_welcome.mp3", "audio/ui_praise.mp3", "audio/ui_retry.mp3", "audio/ui_done.mp3"];
