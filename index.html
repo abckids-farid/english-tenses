@@ -180,7 +180,7 @@ let done={},idx=0,qi=0,locked=false,muted=false,mode='single',queue=[];
 try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
-const PRAISE=['p1','p2','p4','p5','p6','p7','p8'],RETRYW=['r1','r2','r3','r4'];
+const PRAISE=['p1','p2','p3','p4','p5','p6','p7','p8'],RETRYW=['r1','r2','r3','r4'];
 let lastP='',lastR='';
 function pickA(arr,last){let x=arr[Math.floor(Math.random()*arr.length)];let n=0;while(arr.length>1&&x===last&&n<20){x=arr[Math.floor(Math.random()*arr.length)];n++}return x}
 const player=new Audio();player.preload='auto';let seq=0;
