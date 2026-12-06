@@ -136,8 +136,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .top .brand span{font-family:'Signature',Georgia,serif;font-style:italic;font-size:14px;letter-spacing:.3px;color:#ffb08a;opacity:.95;display:inline-block;line-height:1.1}
 .top .brand i{display:block;width:26px;height:1px;margin:3px auto 0;background:linear-gradient(90deg,transparent,rgba(255,176,138,.8),transparent)}
 .wsig{direction:ltr;margin-bottom:2px}
-.wsig span{font-family:'Signature',Georgia,serif;font-style:normal;font-size:24px;color:#ffb08a;letter-spacing:0;line-height:1.25}
-.wsig i{display:block;width:40px;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,rgba(255,176,138,.85),transparent)}
+.wsig span{font-family:'Signature',Georgia,serif;font-style:normal;font-size:24px;color:var(--ac);letter-spacing:0;line-height:1.25}
+.wsig i{display:block;width:40px;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,rgba(255,106,43,.9),transparent)}
 #app[data-s="s-welcome"] .top .brand{visibility:hidden}
 .welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6px}
 .orb{position:relative;width:100%;height:290px;display:flex;align-items:center;justify-content:center}
@@ -236,7 +236,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   </div>
  </div>
 
- <div class="ver">v5 · الأزمنة الإنجليزية · 3D icons · recorded voice<br>Signature font: Midate by Khurasan</div>
+ <div class="ver">v6 · الأزمنة الإنجليزية · 3D icons · recorded voice<br>Signature font: Midate by Khurasan</div>
 </div>
 <script src="data.js?v=3"></script>
 <script src="vo.js?v=3"></script>
@@ -415,7 +415,7 @@ function askQ(){const d=DATA[idx],q=d.q[qi];locked=false;
 function pick(btn,ok,why){if(locked)return;
  if(ok){locked=true;btn.classList.add('good');$('opts').classList.add('done');
   $('fb').className='fb';$('fb').textContent='صح! '+why;
-  playList(['audio/sfx/sfx_correct.mp3','audio/sfx/bravo_soft.mp3'],200);
+  playList(['audio/sfx/sfx_correct.mp3'],0);
   confetti(6);
   setTimeout(()=>{qi++;if(qi<DATA[idx].q.length)askQ();else finishTense()},1900)}
  else{btn.classList.add('bad');btn.disabled=true;$('fb').className='fb soft';$('fb').textContent='مش صح، حاول تاني';

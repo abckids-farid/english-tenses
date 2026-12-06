@@ -1,4 +1,4 @@
-const CACHE='tenses-v9';
+const CACHE='tenses-v10';
 const CORE=["./","index.html","data.js","vo.js","manifest.json","icon-180.png","icon-192.png","icon-512.png",
  "fonts/cairo-arabic.woff2","fonts/cairo-latin.woff2","fonts/inter-latin.woff2","fonts/playfair-italic.woff2",
  "audio/sfx/sfx_correct.mp3","audio/sfx/sfx_wrong.mp3","audio/sfx/bravo_soft.mp3","audio/sfx/tryagain_soft.mp3",
