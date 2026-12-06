@@ -253,8 +253,36 @@ function sentences(t){const out=[];let cur='';for(let i=0;i<t.length;i++){cur+=t
  if('.!؟'.includes(t[i])){const n=t[i+1];if(n===undefined||/\s/.test(n)){out.push(cur.trim());cur=''}}}
  if(cur.trim())out.push(cur.trim());return out.filter(Boolean)}
 const isLatinOnly=s=>!/[\u0600-\u06FF]/.test(s)&&/[A-Za-z]/.test(s);
-function groups(t){const g=[];sentences(t).forEach(sn=>{const l=isLatinOnly(sn)?'en':'ar';
- const last=g[g.length-1];if(last&&last.l===l)last.t+=' '+sn;else g.push({l:l,t:sn})});return g}
+function latinRuns(sn){
+ const out=[];const re=/[A-Za-z][A-Za-z'\u2019]*(?:[ \t.,!?;:/+&\u2013-]+[A-Za-z][A-Za-z'\u2019]*)+/g;
+ let last=0,m;
+ while((m=re.exec(sn))){
+  if(m.index>last){const a=sn.slice(last,m.index);if(a.trim())out.push({l:'ar',t:a.trim()})}
+  out.push({l:'en',t:m[0].trim()});last=m.index+m[0].length;
+ }
+ if(last<sn.length){const a=sn.slice(last);if(a.trim())out.push({l:'ar',t:a.trim()})}
+ return out;
+}
+function groups(t){
+ const raw=[];
+ sentences(t).forEach(sn=>{
+  if(isLatinOnly(sn)){raw.push({l:'en',t:sn});return}
+  latinRuns(sn).forEach(r=>raw.push(r));
+ });
+ const g=[];
+ raw.forEach(r=>{const last=g[g.length-1];if(last&&last.l===r.l)last.t+=' '+r.t;else g.push({l:r.l,t:r.t})});
+ // merge very short arabic fragments into the next arabic group, else the previous
+ for(let i=0;i<g.length;i++){
+  if(g[i].l!=='ar')continue;
+  const words=(g[i].t.match(/[\u0600-\u06FF]+/g)||[]).length;
+  if(words>=3)continue;
+  let j=i+1;while(j<g.length&&g[j].l!=='ar')j++;
+  if(j<g.length){g[j].t=g[i].t+' '+g[j].t;g.splice(i,1);i--;}
+  else{let k=i-1;while(k>=0&&g[k].l!=='ar')k--;
+   if(k>=0){g[k].t+=' '+g[i].t;g.splice(i,1);i--;}}
+ }
+ return g;
+}
 function blk(key,inner){return '<div class="blk"><button class="pp" data-k="'+key+'">🔊</button>'+inner+'</div>'}
 function segHTML(t,cls){
  return groups(t).map(g=>g.l==='en'

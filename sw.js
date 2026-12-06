@@ -1,4 +1,4 @@
-const CACHE='tenses-v4';
+const CACHE='tenses-v5';
 const CORE=["./","index.html","data.js","vo.js","manifest.json","icon-180.png","icon-192.png","icon-512.png",
  "fonts/cairo-arabic.woff2","fonts/cairo-latin.woff2","fonts/inter-latin.woff2",
  "audio/sfx/sfx_correct.mp3","audio/sfx/sfx_wrong.mp3","audio/sfx/bravo_soft.mp3","audio/sfx/tryagain_soft.mp3",
@@ -17,7 +17,7 @@ self.addEventListener('fetch',e=>{
  if(req.method!=='GET')return;
  const url=new URL(req.url);
  if(url.origin!==location.origin)return;
- const isDoc=req.mode==='navigate'||url.pathname.endsWith('/')||url.pathname.endsWith('index.html');
+ const isDoc=req.mode==='navigate'||url.pathname.endsWith('/')||/\.(html|js|css|json)$/.test(url.pathname);
  if(isDoc){
   e.respondWith(fetch(req).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put('index.html',c));return r}).catch(()=>caches.match('index.html')));
   return;
