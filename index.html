@@ -397,7 +397,8 @@ function cert(){stopAudio();show('s-cert');confetti(28);
  $('certLine').textContent=DATA.filter(x=>done[x.n]).length+' / 12';
  playList(['audio/ui_done.mp3'],0)}
 function nextAll(){if(!queue.length){cert();return}idx=queue.shift();openLesson(idx,'all')}
-function goHome(){stopAudio();function buildStats(){const n=Object.keys(done).length;
+function goHome(){stopAudio();buildGrid();buildStats();updateCount();show('s-home')}
+function buildStats(){const n=Object.keys(done).length;
  $('stats').innerHTML='<div class="stat"><b class="o">'+n+'</b><span>زمن خلصته</span></div>'+
   '<div class="stat"><b>12</b><span>زمن في الكورس</span></div>'+
   '<div class="stat"><b>36</b><span>سؤال كويز</span></div>'}
@@ -428,7 +429,6 @@ function drawOrb(){
 $('goBtn').onclick=()=>{show('s-home');buildStats();updateCount()};
 $('skipBtn').onclick=()=>{show('s-home');buildStats();updateCount()};
 drawOrb();
-buildGrid();buildStats();updateCount();show('s-home')}
 $('backL').onclick=goHome;$('backQ').onclick=()=>openLesson(idx,mode);
 $('quizBtn').onclick=startQuiz;
 $('startBtn').onclick=()=>{queue=DATA.map((_,i)=>i);mode='all';nextAll()};
@@ -453,7 +453,7 @@ $('cardsBtn').onclick=function(){openCards(0)};
 
 const CODE=['ps','pc','pp','ppc','pas','pac','pap','papc','fus','fuc','fup','fupc'];
 let mode='single',idx=0,qi=0,locked=false,queue=[];
-buildGrid();updateCount();
+buildGrid();buildStats();updateCount();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script></body></html>
