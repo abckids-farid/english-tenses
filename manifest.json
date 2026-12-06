@@ -1,14 +1,22 @@
 {
-  "name": "الأزمنة الإنجليزية",
-  "short_name": "Tenses",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#f4f1ea",
-  "theme_color": "#f4f1ea",
-  "dir": "rtl",
-  "lang": "ar",
-  "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
-  ]
+ "name": "الأزمنة الإنجليزية",
+ "short_name": "الأزمنة",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0b0e13",
+ "theme_color": "#0b0e13",
+ "dir": "rtl",
+ "lang": "ar",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
 }
